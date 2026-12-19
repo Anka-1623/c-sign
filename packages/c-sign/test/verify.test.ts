@@ -156,6 +156,53 @@ describe("verifyMessage, offline rules", () => {
   });
 });
 
+describe("verifier pin and simulation ledger", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // An attacker upgrades a fake verifier to the reference Wasm at ledger 900. Behind a load
+  // balancer, one node already shows the reference hash while another still simulates the fake,
+  // which raises error 1 without asking the account.
+  const run = async (n: number, pinnedSince: number | undefined, simulatedAt: number) => {
+    const verifierId = StrKey.encodeContract(Buffer.alloc(32, n));
+    const proto = rpc.Server.prototype;
+    vi.spyOn(proto, "getNetwork").mockResolvedValue({ passphrase: networkPassphrase, protocolVersion: "30" } as never);
+    vi.spyOn(proto, "getLatestLedger").mockResolvedValue({ id: "", sequence: 900, protocolVersion: "30", closeTime: String(now) } as never);
+    const val = instanceData(verifierId, REFERENCE_WASM_HASH);
+    vi.spyOn(proto, "getLedgerEntries").mockResolvedValue({
+      latestLedger: 900,
+      entries: [{ key: {}, val, lastModifiedLedgerSeq: pinnedSince, liveUntilLedgerSeq: 100_000 }],
+    } as never);
+    vi.spyOn(proto, "simulateTransaction").mockResolvedValue({
+      id: "1", latestLedger: simulatedAt, events: [contractErrorEvent(verifierId, 1)], _parsed: true, error: "HostError: Error(Contract, #1)",
+    } as never);
+    return verifyMessage({
+      signature: encodeEntry(buildMessageEntry({ verifierId, account, message, expirationLedger: 1000 })),
+      rpcUrl, allowHttp: true, networkPassphrase, domain: message.domain, now,
+    });
+  };
+
+  it("is inconclusive when the simulation ran before the verifier had the pinned code", async () => {
+    const r = await run(31, 900, 899);
+    expect(r.status).toBe("inconclusive");
+    expect(stepStatus(r, "check_auth")).toBe("error");
+  });
+
+  it("applies to a cached pin as well", async () => {
+    expect((await run(32, 900, 900)).status).toBe("valid");
+    expect((await run(32, 900, 899)).status).toBe("inconclusive");
+  });
+
+  it("accepts a lagging simulation once the verifier already had the pinned code", async () => {
+    expect((await run(33, 850, 899)).status).toBe("valid");
+  });
+
+  it("is inconclusive when the RPC does not say since when the instance has its code", async () => {
+    const r = await run(34, undefined, 900);
+    expect(r.status).toBe("inconclusive");
+    expect(stepStatus(r, "pin")).toBe("error");
+  });
+});
+
 describe("verifySignIn, nonce consumption", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -165,7 +212,7 @@ describe("verifySignIn, nonce consumption", () => {
     vi.spyOn(proto, "getNetwork").mockResolvedValue({ passphrase: networkPassphrase, protocolVersion: "25" } as never);
     vi.spyOn(proto, "getLatestLedger").mockResolvedValue({ id: "", sequence: 900, protocolVersion: "25", closeTime: String(now) } as never);
     const data = instanceData(verifierId, REFERENCE_WASM_HASH);
-    vi.spyOn(proto, "getLedgerEntries").mockResolvedValue({ latestLedger: 900, entries: [{ key: {}, val: data, liveUntilLedgerSeq: 100_000 }] } as never);
+    vi.spyOn(proto, "getLedgerEntries").mockResolvedValue({ latestLedger: 900, entries: [{ key: {}, val: data, lastModifiedLedgerSeq: 1, liveUntilLedgerSeq: 100_000 }] } as never);
     const event = contractErrorEvent(verifierId, 1);
     vi.spyOn(proto, "simulateTransaction").mockResolvedValue({ id: "1", latestLedger: 900, events: [event], _parsed: true, error: "HostError: Error(Contract, #1)" } as never);
   };

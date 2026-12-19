@@ -42,7 +42,7 @@ export function signInText(msg: SignedMessage, address: string, networkPassphras
 
 /**
  * Signs {@link signInText} with SEP-53 and returns the base64 signature. A browser wallet
- * does the same with `signMessage(signInText(...))`, for example Freighter's.
+ * does the same with `signMessage(signInText(...))`, for example Varial's (formerly Freighter).
  */
 export function signSignInWithKeypair(
   msg: SignedMessage,

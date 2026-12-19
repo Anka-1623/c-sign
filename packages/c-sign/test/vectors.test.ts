@@ -159,7 +159,7 @@ function stubRpc(state: (typeof vectors.verification.cases)[number]["rpc"], veri
         {
           key: keys[0]!.toXdr("base64"),
           xdr: data.toXdr("base64"),
-          lastModifiedLedgerSeq: 1,
+          lastModifiedLedgerSeq: ("last_modified_ledger" in instance ? instance.last_modified_ledger : undefined) ?? 1,
           liveUntilLedgerSeq: instance.state === "archived" ? state.latest_ledger - 1 : state.latest_ledger + 100_000,
         },
       ],
@@ -167,9 +167,10 @@ function stubRpc(state: (typeof vectors.verification.cases)[number]["rpc"], veri
   });
   vi.spyOn(proto, "simulateTransaction").mockImplementation((async () => {
     const sim = state.simulation;
-    if ("succeeded" in sim) return { id: "1", latestLedger: state.latest_ledger, events: [], _parsed: true, transactionData: {}, minResourceFee: "0" };
+    const latestLedger = state.simulation_ledger ?? state.latest_ledger;
+    if ("succeeded" in sim) return { id: "1", latestLedger, events: [], _parsed: true, transactionData: {}, minResourceFee: "0" };
     const events = sim.contract_error_events.map(({ contract, code }) => contractErrorEvent(contract === "verifier" ? verifier : vectors.fixtures.account, code));
-    return { id: "1", latestLedger: state.latest_ledger, events, _parsed: true, error: sim.error };
+    return { id: "1", latestLedger, events, _parsed: true, error: sim.error };
   }) as never);
 }
 

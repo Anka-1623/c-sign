@@ -68,7 +68,7 @@ const signature = await signIn(account, key);
 console.log("Sign in:     ", await post({ signature }));
 console.log("Replay it:   ", await post({ signature }));
 
-// A G... account signs the same kind of challenge with SEP-53 (Freighter: signMessage). No account on-chain needed.
+// A G... account signs the same kind of challenge with SEP-53 (Varial, formerly Freighter: signMessage). No account on-chain needed.
 const g = Keypair.random();
 const challenge = (await (await fetch(`${SERVER}/challenge`)).json()) as SignedMessage;
 const gSignature = signSignInWithKeypair(challenge, g, TESTNET.networkPassphrase);

@@ -10,7 +10,7 @@ The specification is a draft and the library has not been audited. Reference ver
 npm install c-sign
 ```
 
-It works in Node.js 22.12+, browsers and edge runtimes, with no Buffer polyfill. It uses stellar-sdk 17 internally and takes authorization entries as base64 XDR or as entry objects from any stellar-sdk version, so an application still on stellar-sdk 16 (as the wallet kits are today) can use it as it is.
+It works in Node.js 22.12+, browsers and edge runtimes, with no Buffer polyfill. It uses stellar-sdk 17 internally and takes authorization entries as base64 XDR or as entry objects from any stellar-sdk version, so an application still on stellar-sdk 16 (as passkey-kit is today) can use it as it is.
 
 ## Sign someone in
 
@@ -62,14 +62,14 @@ const nonces = {
 
 ## G accounts
 
-A `G…` account signs in with [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) through the same `verifySignIn`, so one endpoint serves both kinds of address. The wallet signs `signInText(message, address, networkPassphrase)`, a CAIP-122 text with the network's chain id (Freighter: `signMessage`), and the application posts the signature, the address and the message:
+A `G…` account signs in with [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) through the same `verifySignIn`, so one endpoint serves both kinds of address. The wallet signs `signInText(message, address, networkPassphrase)`, a CAIP-122 text with the network's chain id (Varial, formerly Freighter: `signMessage`), and the application posts the signature, the address and the message:
 
 ```ts
 import { signInText, verifySignIn } from "c-sign";
 
 // In the browser
 const text = signInText(message, address, TESTNET.networkPassphrase);
-const { signedMessage } = await freighter.signMessage(text, { address });
+const { signedMessage } = await signMessage(text, { address }); // from @stellar/varial-sdk
 
 // On the server: the same call as for a C... account, with address and message
 const result = await verifySignIn({ signature: signedMessage, address, message, rpcUrl, networkPassphrase, domain: DOMAIN, nonces });

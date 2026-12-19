@@ -41,7 +41,7 @@ const ED25519_VERIFIER = contractId("c-sign vector ed25519 verifier");
 const DOMAIN = "demo.c-sign.dev";
 const ISSUED_AT = 1_790_000_000;
 const EXPIRATION_LEDGER = 1_000_000;
-const SPEC_VERSION = "0.0.2";
+const SPEC_VERSION = "0.0.3";
 
 const KEY_SEEDS = [1, 2, 3].map((n) => `c-sign test key ${n}`);
 const KEYS: OzEd25519Key[] = KEY_SEEDS.map((seed) => ({
@@ -357,13 +357,15 @@ function structural() {
   return cases.map(({ step, ...c }) => ({ ...c, expected: { status: "invalid" as const, step } }));
 }
 
-type InstanceState = { state: "wasm"; wasm_hash: string } | { state: "external_ref" | "missing" | "archived" };
+type InstanceState = { state: "wasm"; wasm_hash: string; last_modified_ledger?: number } | { state: "external_ref" | "missing" | "archived" };
 
 interface RpcState {
   network_passphrase: string;
   latest_ledger: number;
   latest_ledger_close_time: number;
   verifier_instance: InstanceState;
+  /** Ledger the simulation ran on, when it is not `latest_ledger` (a load-balanced RPC). */
+  simulation_ledger?: number;
   simulation: { succeeded: true } | { error: string; contract_error_events: { contract: "verifier" | "account"; code: number }[] };
 }
 
@@ -418,6 +420,16 @@ function verification() {
     },
     { name: "instance_missing", description: "No contract at the verifier address", context, rpc: rpc({ verifier_instance: { state: "missing" } }), expected: { status: "invalid", step: "pin" } },
     { name: "instance_archived", description: "Verifier instance is archived", context, rpc: rpc({ verifier_instance: { state: "archived" } }), expected: { status: "inconclusive", step: "pin" } },
+    {
+      name: "simulated_before_pinned_code",
+      description: "The instance got the reference Wasm at the latest ledger and the simulation ran one ledger earlier, on whatever code it had before",
+      context: signIn,
+      rpc: rpc({
+        verifier_instance: { state: "wasm", wasm_hash: REFERENCE_WASM_HASH, last_modified_ledger: EXPIRATION_LEDGER - 1000 },
+        simulation_ledger: EXPIRATION_LEDGER - 1001,
+      }),
+      expected: { status: "inconclusive", step: "check_auth", nonce_consumed: false },
+    },
     {
       name: "rpc_other_network",
       description: "The RPC serves mainnet, the RP expects testnet",

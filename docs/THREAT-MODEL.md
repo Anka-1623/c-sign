@@ -1,6 +1,6 @@
 # C-Sign threat model
 
-This document covers [SPEC.md](SPEC.md) version 0.0.2, the reference verifier with Wasm hash `2a5004a7…c299`, the TypeScript library `packages/c-sign` 0.2.0 and the passkey demo in `apps/demo`, as of 2 November 2026. It is a design review backed by testnet experiments and offline tests, not an audit. Section numbers (§) refer to the specification.
+This document covers [SPEC.md](SPEC.md) version 0.0.3, the reference verifier with Wasm hash `2a5004a7…c299`, the TypeScript library `packages/c-sign` 0.3.0 and the passkey demo in `apps/demo`, as of 20 December 2026. It is a design review backed by testnet experiments and offline tests, not an audit. Section numbers (§) refer to the specification.
 
 ## Scope and assets
 
@@ -43,10 +43,12 @@ Only `valid` authenticates. `inconclusive` means the RP could not decide and is 
 |---|---|---|---|
 | Look-alike verifier returns error 1 without calling `require_auth`, so anyone "signs" for any account | Pin the instance's executable to an accepted Wasm hash before simulating | §3, §5 item 3, §6 step 5 | An RP that skips pinning, or accepts hashes without reading the SEP list; governance of future hashes and downgrade to older ones is defined only as "a later version says whether earlier hashes remain acceptable" |
 | Instance whose executable can be repointed (CAP-85 `EXTERNAL_REF`) shows the reference hash today and a fake tomorrow | Only `CONTRACT_EXECUTABLE_WASM` is accepted and never resolved through a reference; only Wasm pins are cached | §6 step 5, §5 item 3 | None known; CAP-57 would need a re-check of "an instance cannot be replaced" |
+| Fake verifier upgraded to the reference Wasm: one RPC node returns the reference hash while another, a ledger behind, still simulates the fake | The simulation must run at or after the ledger in which the instance last changed, also for a cached pin; otherwise `inconclusive` | §6 steps 5 and 6 | RPs that implement §6 from a version before 0.0.3 |
+| A contract trusts a verifier by a hash it stored, or by a hash that an executable reference resolves to | Check the hash immediately before every call and do not store it | Security Concerns | Contracts that skip the check |
 | Account contract makes the RP see the verifier's success code | Host converts the account's recoverable errors; `valid` needs the first line to start with `Error(Contract, #1)` and a verifier-scoped error event | §6 step 7, host | Rests on error text that is not a stable RPC interface |
 | Replay across accounts, networks or verifier instances | V2 preimage binds network id, address, nonce, expiry and invocation; `account` is also an argument | §4, host | None |
 | Phishing site obtains a signature addressed to another site | Wallet writes `domain` from the reported origin; RP compares it exactly with its configured domains | §2, §5 item 1, §6 step 4 | Wallets embedded in the requesting application; origin-less channels (shown as unverified, §5 item 1); any origin that can use a passkey's rpId; wallets that do not implement §5 |
-| Phishing site routes a `verify_message` entry through generic auth-entry or transaction signing | Wallets sign these entries only for message-signing requests | §5 item 5 | Wallets that predate this SEP |
+| Phishing site routes a `verify_message` entry through generic auth-entry or transaction signing, or through SEP-43's proposed `submitOperations` | Wallets sign these entries only for message-signing requests | §5 item 5 | Wallets that predate this SEP. With `submitOperations`, a wallet that takes its entries from a recording simulation gets an error and nothing to sign, because the verifier always fails |
 | Replay of a sign-in to the same RP | Single-use `msg.nonce`, consumed atomically on `valid` only; challenge lifetime and time checks with at most 60 s skew | §6 steps 4 and 8 | RP implementation |
 | Holder of a signature reuses it elsewhere, including a contract that calls the verifier, catches error 1 and records the result | Documented as a bearer credential; `msg` must not carry secrets; RPs should not log or publish signatures; third-party verifiers must check `domain` | §2, §6 (after step 8), Security Concerns | Inherent to third-party verifiability. A signature can reveal the account, `domain` and `statement` to anyone it reaches, and its validity can be probed later. An RP-bound variant is discussed in Design Rationale |
 | A published signature is submitted on-chain to burn the account's nonce | The verifier always fails, so the host rolls back the nonce, also under `try_call` | §3, host | None; the account itself can revoke a signature by spending the nonce (intended) |
@@ -56,7 +58,7 @@ Only `valid` authenticates. `inconclusive` means the RP could not decide and is 
 | Blind signing on passkeys and hardware signers | Wallet shows the message and checks the verifier before invoking the signer | §5 items 2 and 3 | The authenticator shows nothing about the message |
 | Agent is talked into signing for a site of the attacker's choice | `domain` comes from the HTTPS connection, never from model output or tool arguments | §5 item 1 | The agent can still be talked into signing a statement for the real requester; keep agent keys off rules that can sign messages (§5 item 7) |
 | Client forces `inconclusive` or loads the RP's RPC with oversized entries | Length limits checked before decoding and before any RPC call; `inconclusive` never authenticates | §2, §6 step 1, §6 | An expensive `__check_auth` still costs up to the per-transaction budget; rate limits per client and per account (§6 step 6) |
-| Stale, wrong-network or dishonest RPC | `getNetwork` check, latest ledger at most 30 s old, own RPC or two providers with disagreement as `inconclusive` | §6 step 6 | A lagging RPC can accept a signer removed a few ledgers ago; CAP-77 frozen keys are not applied in simulation; three reads may hit different ledgers on a load-balanced provider |
+| Stale, wrong-network or dishonest RPC | `getNetwork` check, latest ledger at most 30 s old, own RPC or two providers with disagreement as `inconclusive` | §6 step 6 | A lagging RPC can accept a signer removed a few ledgers ago; CAP-77 frozen keys are not applied in simulation; reads may hit different ledgers on a load-balanced provider (the verifier pin is safe against this, signer changes are not) |
 | RPC omits diagnostic events, so the event check cannot pass | Missing events are `inconclusive` (fail closed); the dependency is stated | Dependencies, §6 step 7 | Availability depends on the operator setting |
 | Repudiation, or backdated statements after account takeover | Current-state semantics and the meaning of `issued_at` are stated | Security Concerns | Inherent. Parties that need durable evidence record the verification result with their own timestamp or anchor it on-chain |
 | Long-lived signatures widen every window above | Short `signature_expiration_ledger` recommended; RPs reject sign-in entries expiring more than 17280 ledgers ahead | §5 item 4, §6 step 2 | Up to `max_entry_ttl` (about 180 days) for third-party use |
@@ -86,22 +88,25 @@ Offline, in a lab kept outside this repository:
 - The Wasm hash was reproduced locally, and the library and verifier unit tests pass.
 - An inventory traced 85 rules and claims from the specification, README and demo to code and tests. The contradictions it found between the 0.0.1 text and the code are resolved in the 0.0.2 text; where the code still differs, the item is listed below.
 
+In this repository's unit tests and test vectors: a simulation that ran before the instance had the pinned code is `inconclusive`, with a fresh and with a cached pin. This is shown with a mock RPC; it was not reproduced against a public provider.
+
 Planned: the failing direction of the verifier-event check on testnet, wrapper consumption on testnet, replay with a signer shared between accounts, and the event check across more RPC providers.
 
 ## Known gaps in the reference implementation
 
-The library passes every case of the test vectors, which cover the rules of 0.0.2. It does not do what only a wallet can: `checkMessageRequest` and `parseMessageEntry` cover §5 items 1 and 3 and return the decoded fields, but displaying them (item 2), choosing the expiration (item 4), routing signing requests (item 5) and checking the account's rules (items 6 and 7) stay with the wallet. The nonce's binding to a session and a statement (§6 step 4, SHOULD) is left to the RP's `NonceStore`.
+The library passes every case of the test vectors, which cover the rules of 0.0.3. It does not do what only a wallet can: `checkMessageRequest` and `parseMessageEntry` cover §5 items 1 and 3 and return the decoded fields, but displaying them (item 2), choosing the expiration (item 4), routing signing requests (item 5) and checking the account's rules (items 6 and 7) stay with the wallet. The nonce's binding to a session and a statement (§6 step 4, SHOULD) is left to the RP's `NonceStore`.
 
-Interoperability: smart-account-kit 0.8.0 still signs the pre-0.8 digest, so passkey signatures through it do not verify for stellar-accounts 0.8.0 accounts until the kit is updated. The library signs both digests.
+Interoperability: smart-account-kit 0.8.0, which the demo uses, signs only the pre-0.8 digest, so passkey signatures through it do not verify for stellar-accounts 0.8.0 accounts. From 0.9.0 the kit picks the digest from the wallet's Wasm hash; message signing through these versions is not tested here yet. The library signs both digests.
 
 The demo is a testnet showcase, not a template for production RPs. Its known gaps, to be fixed before it is presented as an integration example: the RP does not take its domain from fixed configuration; nonce and rate-limit state live in memory per serverless instance; the verify endpoint has no CSRF protection and does not check the statement; the sponsoring relay does not limit what it pays for; and the wallet sheet displays the application's copy of the message instead of the decoded entry and allows signing while the verifier check is pending. Its passkeys use the demo's own rpId, so the demo is an embedded wallet in the sense of Security Concerns.
 
 ## Protocol changes to watch
 
 - CAP-89 (Draft): invoker-less authorization. It does not change `require_auth`, but a v2 verifier could use `require_auth_no_invoker` so that direct-caller authorization can never produce a result. A new verifier means a new hash.
+- CAP-90 (Draft, protocol 31): V3 credentials with a `customPayload`. Accounts that require it, for example to select a rule, cannot sign messages while only V2 is accepted (Open items). The payload is signed but is not part of the invocation, so a version that accepts V3 has to say what a wallet shows and an RP checks.
 - CAP-85 (Final, protocol 28): handled by the Wasm-only rule.
 - CAP-57 (Draft): full eviction and recreation of entries would require re-checking instance immutability and pin caching.
-- CAP-84 (Accepted): muxed contract addresses; RPs should reject muxed strkeys for `address`.
+- CAP-84 (Implemented, protocol 30): muxed contract addresses; RPs should reject muxed strkeys for `address`.
 - CAP-72 (Draft): contract signers for `G…` accounts would make a `G…` variant of this SEP meaningful.
 - CAP-71 delegation: needs `SOROBAN_CREDENTIALS_ADDRESS_WITH_DELEGATES`, excluded today.
 - The simulation error string and the `events` field are not a stable API, and the `preflight-enable-debug` default could change. Changes fail closed (`inconclusive`). The testnet experiments should be re-run after each protocol and stellar-rpc major upgrade.

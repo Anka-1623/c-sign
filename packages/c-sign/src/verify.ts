@@ -117,8 +117,9 @@ const MAX_SIGN_IN_EXPIRATION_LEDGERS = 17280;
 // Longest base64 of an entry at the size limit: 4 characters per 3 bytes, rounded up.
 const MAX_ENTRY_BASE64_CHARS = Math.ceil(MAX_ENTRY_XDR_BYTES / 3) * 4;
 
-// A pinned instance cannot change its code, so a positive check can be cached.
-const pinnedInstances = new Map<string, string>();
+// An instance cannot change its code once it runs the reference Wasm, so a positive check can be
+// cached, with the ledger since which it holds: before that, the instance may have run anything.
+const pinnedInstances = new Map<string, { wasmHash: string; since: number }>();
 
 /**
  * Checks that the account's current rules authorize a signed message (SPEC §6
@@ -262,27 +263,31 @@ async function run(opts: RunOptions, signIn?: SignInPart): Promise<VerifyResult>
 
   // 8. Pin the verifier instance
   const allowed = (opts.allowedWasmHashes ?? [REFERENCE_WASM_HASH]).map((h) => h.toLowerCase());
+  let pinnedSince = 0;
   if (opts.unsafeSkipPinning) {
     steps.push({ id: "pin", label: LABELS.pin, status: "skip", detail: "UNSAFE: pinning disabled" });
   } else {
     const cacheKey = `${opts.networkPassphrase}|${verifierId}`;
-    let wasmHash = pinnedInstances.get(cacheKey);
-    if (!wasmHash) {
+    let pinned = pinnedInstances.get(cacheKey);
+    if (!pinned) {
       try {
         const instance = await readVerifierInstance(server, verifierId);
         if (!instance) return fail("pin", "No contract at the verifier address", ctx);
         if (instance.liveUntilLedgerSeq !== undefined && instance.liveUntilLedgerSeq < latestLedger) {
           return inconclusive("pin", "Verifier instance is archived", ctx);
         }
-        wasmHash = instanceWasmHash(instance);
+        const wasmHash = instanceWasmHash(instance);
         if (wasmHash === undefined) return fail("pin", "Verifier is not a Wasm contract", ctx);
+        if (instance.lastModifiedLedgerSeq === undefined) return inconclusive("pin", "RPC does not report when the verifier instance last changed", ctx);
+        pinned = { wasmHash, since: instance.lastModifiedLedgerSeq };
       } catch (e) {
         return inconclusive("pin", `Verifier instance not readable: ${errorText(e)}`, ctx);
       }
     }
-    if (!allowed.includes(wasmHash)) return fail("pin", `Verifier runs ${wasmHash}, not an accepted hash`, ctx);
-    pinnedInstances.set(cacheKey, wasmHash);
-    pass("pin", wasmHash);
+    if (!allowed.includes(pinned.wasmHash)) return fail("pin", `Verifier runs ${pinned.wasmHash}, not an accepted hash`, ctx);
+    pinnedInstances.set(cacheKey, pinned);
+    pinnedSince = pinned.since;
+    pass("pin", pinned.wasmHash);
   }
 
   // 9. Enforced simulation; the account's __check_auth decides.
@@ -297,6 +302,10 @@ async function run(opts: RunOptions, signIn?: SignInPart): Promise<VerifyResult>
     sim = await server.simulateTransaction(tx, undefined, "enforce");
   } catch (e) {
     return inconclusive("check_auth", `Simulation failed to run: ${errorText(e)}`, ctx);
+  }
+  // A node behind the one that answered the pin may still simulate the code the instance ran before.
+  if (!(sim.latestLedger >= pinnedSince)) {
+    return inconclusive("check_auth", `Simulated at ledger ${sim.latestLedger}, before the verifier had the pinned code (ledger ${pinnedSince})`, ctx);
   }
   if (!rpc.Api.isSimulationError(sim)) {
     return inconclusive("check_auth", "The verifier call succeeded, which the reference verifier never does", ctx);

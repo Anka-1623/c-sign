@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-First release on npm. Follows [SPEC v0.0.2](https://github.com/sayweer/c-sign/blob/main/docs/SPEC.md).
+First release on npm. Follows [SPEC v0.0.3](https://github.com/sayweer/c-sign/blob/main/docs/SPEC.md).
 
 ### Added
 
@@ -21,6 +21,10 @@ First release on npm. Follows [SPEC v0.0.2](https://github.com/sayweer/c-sign/bl
 - **Breaking:** byte results (`entrySignaturePayload`, `ozAuthDigest`) are `Uint8Array`; `randomEntryNonce` and `BuildEntryParams.nonce` are `bigint`; returned XDR objects follow the stellar-sdk 17 API.
 - **Breaking:** `signMessageWithPasskeyKit(kit, entry, { signer, decode })` replaces `signMessageWithPasskeyKit(kit, entry, signer)`.
 - A signature that is not strict base64 is `invalid` at the decode step instead of being decoded leniently.
+
+### Security
+
+- A simulation that ran before the verifier instance had the pinned code is `inconclusive`. Before, a fake verifier that its owner upgraded to the reference Wasm could make a forged signature `valid` if the RPC read the instance on one node and simulated on another that was a ledger behind.
 
 ### Fixed
 
