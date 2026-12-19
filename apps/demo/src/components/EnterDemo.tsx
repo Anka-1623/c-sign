@@ -78,8 +78,8 @@ export function PasskeyCreate({ onCreated }: { onCreated?: () => void }): ReactE
         {busy ? 'Creating your account…' : 'Create a passkey account'}
       </button>
       <p className="max-w-sm text-center text-xs leading-relaxed text-neutral-500">
-        No extension, no seed phrase, nothing to buy. The account lives on this device only, and the demo pays the
-        deployment fee. <strong className="font-medium text-neutral-400">Testnet only.</strong>
+        No extension, no seed phrase, nothing to buy. Only this browser remembers the account, and the demo pays
+        the deployment fee. <strong className="font-medium text-neutral-400">Testnet only.</strong>
       </p>
       {!supported && (
         <p role="status" className="max-w-sm text-center text-xs text-warning-300">

@@ -16,9 +16,6 @@ importers:
       buffer:
         specifier: ^6.0.3
         version: 6.0.3
-      c-sign:
-        specifier: workspace:*
-        version: link:../../packages/c-sign
       gsap:
         specifier: ^3.15.0
         version: 3.15.0
@@ -34,6 +31,9 @@ importers:
       smart-account-kit:
         specifier: 0.8.0
         version: 0.8.0(@stellar/stellar-sdk@16.4.1(debug@4.4.3))
+      stellar-c-sign:
+        specifier: workspace:*
+        version: link:../../packages/c-sign
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.3
@@ -68,7 +68,7 @@ importers:
       '@stellar/stellar-sdk':
         specifier: ^17.4.0
         version: 17.4.0(debug@4.4.3)
-      c-sign:
+      stellar-c-sign:
         specifier: workspace:*
         version: link:../../packages/c-sign
     devDependencies:
@@ -109,15 +109,15 @@ importers:
       '@stellar/stellar-sdk':
         specifier: 16.4.1
         version: 16.4.1(debug@4.4.3)
-      c-sign:
-        specifier: workspace:*
-        version: link:../c-sign
       passkey-kit:
         specifier: 0.20.0
         version: 0.20.0(@stellar/stellar-sdk@16.4.1(debug@4.4.3))
       passkey-kit-014:
         specifier: npm:passkey-kit@0.14.0
         version: passkey-kit@0.14.0(@stellar/stellar-sdk@16.4.1(debug@4.4.3))(debug@4.4.3)
+      stellar-c-sign:
+        specifier: workspace:*
+        version: link:../c-sign
     devDependencies:
       '@types/node':
         specifier: ^26.6.3

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { SignedMessage } from 'c-sign'
+import type { SignedMessage } from 'stellar-c-sign'
 import { getChallenge, getSession, signOut, verify } from '../lib/api'
 import { REPO_URL, VERIFIER_ID } from '../lib/config'
 import {
@@ -91,7 +91,8 @@ export function Demo(): ReactElement {
       showInInspector({ title: 'Sign-in', subtitle, running: false, result, signature })
       if (result.status === 'valid') {
         setSession(result.account ?? null)
-        if (!firstSignature) {
+        // Signatures expire after about an hour: until the rotation starts, keep the newest one.
+        if (!firstSignature || !wallet.recoverySecret) {
           localStorage.setItem(LAST_SIGN_IN, signature)
           setFirstSignature(signature)
         }
@@ -101,10 +102,10 @@ export function Demo(): ReactElement {
   const onRecheck = () =>
     run('Checking again…', async () => {
       if (!firstSignature) return
-      const subtitle = "Same bytes as your first sign-in, checked against the account's rules as they are now."
-      showInInspector({ title: 'First signature, checked again', subtitle, running: true, signature: firstSignature })
+      const subtitle = "The passkey's sign-in, same bytes, checked against the account's rules as they are now."
+      showInInspector({ title: 'Passkey signature, checked again', subtitle, running: true, signature: firstSignature })
       const result = await verify(firstSignature, 'recheck')
-      showInInspector({ title: 'First signature, checked again', subtitle, running: false, result, signature: firstSignature })
+      showInInspector({ title: 'Passkey signature, checked again', subtitle, running: false, result, signature: firstSignature })
     })
 
   const onAddRecovery = () =>
@@ -194,11 +195,11 @@ export function Demo(): ReactElement {
 
             <Step n={3} title="Rotate a key, watch the old signature fail" active={step === 3} locked={!firstSignature}>
               <p className="text-sm leading-relaxed text-neutral-400">
-                A C-Sign signature is checked against the account's <em>current</em> rules, like ERC-1271 on Ethereum. Lose
-                the device, rotate the key, and what the old key signed stops verifying.
+                A C-Sign signature is checked against the account's <em>current</em> rules, like ERC-1271 on Ethereum.
+                Rotate the key, and what the old key signed stops verifying.
               </p>
               <ol className="mt-5 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-neutral-950/40">
-                <LabRow label="Check your first signature now" hint="Expected: valid" onClick={onRecheck} action="Check" disabled={!firstSignature || idle} />
+                <LabRow label="Check the passkey's signature now" hint="Expected: valid. It expires about an hour after signing." onClick={onRecheck} action="Check" disabled={!firstSignature || idle} />
                 <LabRow
                   label="Add a recovery key"
                   hint="An Ed25519 key, generated in this browser, joins the passkey. This rule needs every signer, so even this changes what verifies."
@@ -215,7 +216,7 @@ export function Demo(): ReactElement {
                   action="Remove"
                   disabled={!wallet?.recoverySecret || !!wallet?.passkeyRemoved || idle}
                 />
-                <LabRow label="Check your first signature again" hint="Same bytes as before. Expected: invalid" onClick={onRecheck} action="Check" disabled={!wallet?.passkeyRemoved || idle} />
+                <LabRow label="Check the passkey's signature again" hint="Same bytes as before. Expected: invalid" onClick={onRecheck} action="Check" disabled={!wallet?.passkeyRemoved || idle} />
                 <LabRow label="Sign in with the recovery key" hint="Expected: valid" onClick={onSignIn} action="Sign in" disabled={!wallet?.passkeyRemoved || idle} />
               </ol>
               {txs.length > 0 && (
@@ -380,7 +381,7 @@ function Facts(): ReactElement {
       <dt>Evidence</dt>
       <dd>
         <a className="underline decoration-boundary underline-offset-4 transition-colors duration-100 hover:text-neutral-100" href={`${REPO_URL}/blob/main/docs/EXPERIMENTS.md`} target="_blank" rel="noreferrer">
-          15 testnet experiments
+          25 testnet experiments
         </a>{' '}
         · nonce is not burned on-chain
       </dd>

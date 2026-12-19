@@ -1,4 +1,4 @@
-import type { VerifyResult } from "c-sign";
+import type { VerifyResult } from "stellar-c-sign";
 
 export interface Challenge {
   statement: string;

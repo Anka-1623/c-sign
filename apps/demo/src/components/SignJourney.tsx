@@ -99,7 +99,7 @@ function JourneyVisual({ activeStep }: { activeStep: number }): ReactElement {
           <p className="mt-3 text-4xl font-medium tracking-[-0.05em] sm:mt-4 sm:text-6xl">Sign in</p>
           <div className="mt-auto flex items-end justify-between gap-4">
             <div>
-              <p className="text-xl font-medium">demo.c-sign.dev</p>
+              <p className="text-xl font-medium">example.com</p>
               <p className="mt-1 font-mono text-xs text-neutral-400">nonce 2ba9a80f…</p>
             </div>
             <MessageIcon className="h-8 w-8 text-figure-ember" />

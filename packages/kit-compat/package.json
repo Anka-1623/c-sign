@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@stellar/stellar-sdk": "16.4.1",
-    "c-sign": "workspace:*",
+    "stellar-c-sign": "workspace:*",
     "passkey-kit": "0.20.0",
     "passkey-kit-014": "npm:passkey-kit@0.14.0"
   },

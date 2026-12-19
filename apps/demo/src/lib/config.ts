@@ -1,4 +1,4 @@
-import { TESTNET } from "c-sign";
+import { TESTNET } from "stellar-c-sign";
 
 export const RPC_URL = TESTNET.rpcUrl;
 export const NETWORK_PASSPHRASE = TESTNET.networkPassphrase;

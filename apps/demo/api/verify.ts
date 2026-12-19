@@ -1,4 +1,4 @@
-import { REFERENCE_WASM_HASH, verifyMessage, verifySignIn } from "c-sign";
+import { REFERENCE_WASM_HASH, verifyMessage, verifySignIn } from "stellar-c-sign";
 import { NETWORK_PASSPHRASE, RPC_URL } from "./_lib/config.js";
 import { isHttps, json, rateLimited, requestHost } from "./_lib/http.js";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, challengeNonce, consumeNonce, issueSession, nonceUsed } from "./_lib/tokens.js";

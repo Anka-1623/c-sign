@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm --filter c-sign build && tsc --noEmit && vite build",
+    "build": "pnpm --filter stellar-c-sign build && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "flow": "tsx scripts/wallet-flow.ts"
@@ -23,11 +23,11 @@
   "dependencies": {
     "@stellar/stellar-sdk": "16.4.1",
     "buffer": "^6.0.3",
-    "c-sign": "workspace:*",
     "gsap": "^3.15.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4",
-    "smart-account-kit": "0.8.0"
+    "smart-account-kit": "0.8.0",
+    "stellar-c-sign": "workspace:*"
   }
 }

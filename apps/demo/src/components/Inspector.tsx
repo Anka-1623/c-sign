@@ -1,4 +1,4 @@
-import type { VerifyResult, VerifyStep } from "c-sign";
+import type { VerifyResult, VerifyStep } from "stellar-c-sign";
 import { CopyButton, Eyebrow, IdLink } from "./ui";
 import { cardClasses } from "../lib/cardClasses";
 
@@ -60,8 +60,8 @@ export function Inspector({ state }: { state: InspectorState | null }) {
 
       {!state && (
         <p className="px-5 py-6 text-sm leading-relaxed text-neutral-400">
-          Every signature the site receives is checked here, in the order the draft SEP defines. The first eight checks
-          are local. The last one asks the network to run the account's own <code className="font-mono text-[13px] text-neutral-100">__check_auth</code>{" "}
+          Every signature the site receives is checked here, in the order the draft SEP defines. The first seven checks
+          are local, the next four read the network. The deciding one runs the account's own <code className="font-mono text-[13px] text-neutral-100">__check_auth</code>{" "}
           in a simulation: nothing is submitted and nothing is paid.
         </p>
       )}

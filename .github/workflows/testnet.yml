@@ -27,13 +27,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm --filter c-sign build
+      - run: pnpm --filter stellar-c-sign build
 
       # Friendbot funds the fresh sponsors; FUNDER_SECRET (optional) is the fallback when it is down.
       - name: Library experiments (verifier, OpenZeppelin, minimal account, latency)
         env:
           FUNDER_SECRET: ${{ secrets.TESTNET_FUNDER_SECRET }}
-        run: pnpm --filter c-sign e2e
+        run: pnpm --filter stellar-c-sign e2e
 
       - name: passkey-kit experiments (application on stellar-sdk 16)
         env:

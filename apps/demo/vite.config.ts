@@ -50,6 +50,9 @@ function apiRoutes(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), apiRoutes()],
   define: { global: "globalThis" },
+  // Dev only: c-sign uses stellar-sdk 17 and the demo 16. Bundling c-sign with its own copy keeps Vite
+  // from giving it the demo's. `force` picks up rebuilds of the workspace package.
+  optimizeDeps: { include: ["stellar-c-sign"], force: true },
   build: {
     sourcemap: true,
     rollupOptions: {

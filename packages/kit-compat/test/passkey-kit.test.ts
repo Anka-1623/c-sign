@@ -10,7 +10,7 @@ import {
   signMessageWithPasskeyKit,
   signPasskeyKitMessageWithEd25519,
   type EntryInput,
-} from "c-sign";
+} from "stellar-c-sign";
 
 const ACCOUNT = "CA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAXE";
 const VERIFIER = "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4";

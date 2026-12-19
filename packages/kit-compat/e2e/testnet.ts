@@ -1,7 +1,7 @@
 // Testnet helpers on stellar-sdk 16, the SDK the kits use.
 import { readFileSync } from "node:fs";
 import { Keypair, Operation, TransactionBuilder, rpc, type Transaction, type xdr } from "@stellar/stellar-sdk";
-import { TESTNET } from "c-sign";
+import { TESTNET } from "stellar-c-sign";
 
 export const deployments = JSON.parse(readFileSync(new URL("../../../deployments/testnet.json", import.meta.url), "utf8")) as { instances: string[] };
 

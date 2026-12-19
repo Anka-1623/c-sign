@@ -50,16 +50,16 @@ jobs:
 
       - name: Typecheck and unit tests (offline)
         run: |
-          pnpm --filter c-sign typecheck
-          pnpm --filter c-sign test
+          pnpm --filter stellar-c-sign typecheck
+          pnpm --filter stellar-c-sign test
 
       # Chrome is preinstalled on ubuntu-latest; the bundle has no Buffer polyfill.
       - name: Browser smoke test
-        run: pnpm --filter c-sign test:browser
+        run: pnpm --filter stellar-c-sign test:browser
 
       - name: Typecheck the examples
         run: |
-          pnpm --filter c-sign build
+          pnpm --filter stellar-c-sign build
           pnpm --filter "./examples/*" typecheck
 
       # An application on stellar-sdk 16 with passkey-kit 0.14 and 0.20, as wallets are built today.

@@ -3,7 +3,7 @@
 A relying party in two handlers ([app.ts](app.ts)) and a wallet in the terminal ([client.ts](client.ts)), on Stellar testnet.
 
 ```sh
-pnpm install && pnpm --filter c-sign build
+pnpm install && pnpm --filter stellar-c-sign build
 cd examples/quickstart
 pnpm server          # terminal 1: http://localhost:8787
 pnpm client          # terminal 2

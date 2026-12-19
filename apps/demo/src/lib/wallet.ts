@@ -11,7 +11,7 @@ import {
   signOzMessageWithEd25519,
   type EntryInput,
   type SignedMessage,
-} from "c-sign";
+} from "stellar-c-sign";
 import { ED25519_VERIFIER, NETWORK_PASSPHRASE, OZ_ACCOUNT_WASM, RPC_URL, WEBAUTHN_VERIFIER } from "./config";
 
 export interface WalletState {

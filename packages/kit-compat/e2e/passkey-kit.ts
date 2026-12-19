@@ -19,7 +19,7 @@ import {
   verifyMessage,
   type EntryInput,
   type VerifyResult,
-} from "c-sign";
+} from "stellar-c-sign";
 import { deployments, fundedKeypair, networkPassphrase, rpcUrl, server, submit } from "./testnet.js";
 
 /** Smart-wallet Wasm passkey-kit 0.14 deployed on testnet; Eunomia's WALLET_WASM_HASH. */

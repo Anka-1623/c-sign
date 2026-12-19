@@ -1,6 +1,6 @@
 // The relying party: two Web-standard handlers, (Request) => Response.
 // They run as they are in Next.js route handlers, Hono, Bun, Deno or Cloudflare Workers.
-import { MemoryNonceStore, TESTNET, createSignInMessage, verifySignIn, type SignedMessage } from "c-sign";
+import { MemoryNonceStore, TESTNET, createSignInMessage, verifySignIn, type SignedMessage } from "stellar-c-sign";
 
 /** Your own domain, from configuration and never from the request: lower-case host, with the port unless it is 443. */
 export const DOMAIN = process.env.DOMAIN ?? "localhost:8787";

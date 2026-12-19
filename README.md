@@ -1,6 +1,6 @@
 # C-Sign: signed messages for Stellar contract accounts
 
-**Status:** draft specification ([SPEC v0.0.3](docs/SPEC.md)), reference verifier deployed on testnet (mainnet script ready, not run yet), TypeScript library 0.3.0 for `C…` and `G…` sign-in (npm release pending), [25 testnet experiments](docs/EXPERIMENTS.md) rerun weekly in CI, a [threat model](docs/THREAT-MODEL.md), an [end-to-end quickstart](examples/quickstart) and a passkey sign-in demo. The library has not been audited.
+**Status:** draft specification ([SPEC v0.0.3](docs/SPEC.md)), reference verifier deployed on testnet (mainnet script ready, not run yet), TypeScript library for `C…` and `G…` sign-in ([`stellar-c-sign`](https://www.npmjs.com/package/stellar-c-sign) 0.3.0 on npm), [25 testnet experiments](docs/EXPERIMENTS.md) rerun weekly in CI, a [threat model](docs/THREAT-MODEL.md), an [end-to-end quickstart](examples/quickstart) and a passkey sign-in demo. The library has not been audited.
 
 **Live demo: [c-sign-demo.vercel.app](https://c-sign-demo.vercel.app)** (testnet)
 
@@ -42,21 +42,12 @@ The fake verifier skips `require_auth` and still returns `AuthOk`; it shows that
 
 ## Quickstart
 
-The package is not on npm yet; 0.3.0 is ready and will be published as `c-sign`. Until then, build it from this repository:
-
 ```sh
-git clone https://github.com/sayweer/c-sign && cd c-sign
-pnpm install && pnpm --filter c-sign build
-```
-
-Once it is published:
-
-```sh
-npm install c-sign
+npm install stellar-c-sign
 ```
 
 ```ts
-import { MemoryNonceStore, createSignInMessage, verifySignIn, TESTNET } from "c-sign";
+import { MemoryNonceStore, createSignInMessage, verifySignIn, TESTNET } from "stellar-c-sign";
 
 const nonces = new MemoryNonceStore();
 
@@ -130,7 +121,7 @@ stellar contract info hash --wasm target/wasm32v1-none/release/sep53c_verifier.w
 
 pnpm install
 pnpm test                         # library and kit-compat unit tests, offline
-pnpm --filter c-sign test:browser # library bundled for the browser, in headless Chrome
+pnpm --filter stellar-c-sign test:browser # library bundled for the browser, in headless Chrome
 pnpm e2e                          # testnet experiments, rewrites docs/EXPERIMENTS.md
                                   # optional: RPC_URL (another provider), FUNDER_SECRET (if Friendbot is down)
 pnpm vectors                      # regenerates vectors/c-sign-v1.json

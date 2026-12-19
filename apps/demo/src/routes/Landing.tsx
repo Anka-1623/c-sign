@@ -34,9 +34,9 @@ const NONCE_TX = '30ffa685b9f21ff13380c43ec23ed428131e55031b52170b00f3b41deaf41d
 
 const facts = [
   { value: '0', label: 'Transactions to sign in', note: 'NO FEE, NO SUBMISSION' },
-  { value: '0', label: 'Nonces burned on replay', note: 'PROVEN ON TESTNET' },
-  { value: '15/15', label: 'Testnet experiments passed', note: 'WITH TX LINKS' },
-  { value: '0.7 s', label: 'Median verification', note: 'PUBLIC TESTNET RPC' },
+  { value: '0', label: 'Nonces burned if submitted', note: 'PROVEN ON TESTNET' },
+  { value: '25/25', label: 'Testnet experiments passed', note: 'WITH TX LINKS' },
+  { value: '0.5 s', label: 'Median verification', note: 'PUBLIC TESTNET RPC' },
 ]
 
 export function Landing(): ReactElement {
@@ -94,11 +94,11 @@ export function Landing(): ReactElement {
               <SceneBody className="text-center">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent-300">The missing primitive</p>
                 <h2 className="mx-auto mt-7 max-w-5xl text-[clamp(3.25rem,7vw,7rem)] font-medium leading-[0.88] tracking-[-0.06em]">
-                  Contract accounts can't sign a message.
+                  Contract accounts have no standard way to sign.
                 </h2>
                 <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-neutral-300">
-                  SEP-53 covers G… keys. Passkey wallets, multisig and agent wallets are C… contracts, and signMessage
-                  fails for them today. C-Sign closes that gap in three steps.
+                  SEP-53 covers G… keys. Passkey wallets, smart multisigs and agent wallets are C… contracts, and for
+                  them wallets refuse signMessage or return a format of their own. C-Sign closes that gap in three steps.
                 </p>
                 <SceneLink href={SPEC_URL} tone="dark" className="mt-6 justify-center sm:mt-8">
                   Read the draft SEP
@@ -175,15 +175,15 @@ export function Landing(): ReactElement {
                     Works with accounts that exist.
                   </h2>
                   <p className="mt-5 max-w-xl text-[0.9375rem] leading-relaxed text-neutral-300 sm:mt-8 sm:text-lg">
-                    C-Sign asks nothing new of the account. Whatever its __check_auth accepts for a transaction, it
-                    accepts for a message.
+                    The account's __check_auth decides, under a rule that covers the message call. Tested with
+                    OpenZeppelin, passkey-kit and custom accounts.
                   </p>
                 </div>
                 <div className="grid gap-px overflow-hidden rounded-2xl bg-neutral-50/15 sm:grid-cols-2">
                   <AccountTile
                     label="OPENZEPPELIN · PASSKEY"
                     title="WebAuthn signer"
-                    body="The demo's account: a passkey on this device, checked on-chain by the OpenZeppelin WebAuthn verifier."
+                    body="The demo's account: a passkey on this device, checked by the OpenZeppelin WebAuthn verifier contract."
                   />
                   <AccountTile
                     label="OPENZEPPELIN · ED25519"

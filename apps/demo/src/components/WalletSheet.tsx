@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react'
-import { toDisplayText, type SignedMessage } from 'c-sign'
+import { toDisplayText, type SignedMessage } from 'stellar-c-sign'
 import { verifierIsPinned } from '../lib/wallet'
 import { buttonClasses } from '../lib/buttonStyles'
 import { BottomSheet } from './BottomSheet'
@@ -86,8 +86,7 @@ export function WalletSheet({
             </button>
             <button
               type="button"
-              autoFocus
-              disabled={pinned === false}
+              disabled={!pinned}
               onClick={onApprove}
               className={buttonClasses({ variant: 'positive', size: 'lg', full: true })}
             >

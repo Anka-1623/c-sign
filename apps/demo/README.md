@@ -8,7 +8,7 @@ A passkey smart account signs in to a site without a transaction, and a key rota
 
 1. **Create** an OpenZeppelin smart account on testnet with a passkey as its only signer ([smart-account-kit](https://github.com/stellar/smart-account-kit)). The relay pays the deployment.
 2. **Sign in.** The site issues a statement and a one-time nonce, the wallet writes the domain from the page origin, the passkey signs `verify_message(account, msg)`, and `/api/verify` runs the checks of SPEC §6. The inspector shows each check.
-3. **Rotate.** Add an Ed25519 recovery key, remove the passkey (both keys sign), check the first signature again (`invalid`), sign in with the recovery key (`valid`).
+3. **Rotate.** Add an Ed25519 recovery key, remove the passkey (both keys sign), check the passkey's earlier signature again (`invalid`), sign in with the recovery key (`valid`).
 4. **Verify any signature** pasted as base64 XDR.
 
 The wallet runs inside the page so the whole exchange fits on one screen. It is drawn on an inverted surface because it is a different party from the site.
@@ -20,7 +20,7 @@ pnpm install                      # at the repository root
 cp apps/demo/.env.example apps/demo/.env.local
 #   SPONSOR_SECRET: a Friendbot-funded testnet secret key (stellar keys generate … --fund)
 #   SESSION_SECRET: openssl rand -hex 32
-pnpm --filter c-sign build
+pnpm --filter stellar-c-sign build
 pnpm --filter c-sign-demo dev     # http://localhost:5173, serves api/ too
 ```
 
@@ -29,7 +29,7 @@ Passkeys work on `localhost`. The Vite dev server runs the functions in `api/` i
 ## Tests
 
 ```sh
-BASE_URL=http://localhost:5173 pnpm --filter c-sign exec tsx e2e/demo-smoke.ts   # backend: relay, sign-in, session, replay, other domain
+BASE_URL=http://localhost:5173 pnpm --filter stellar-c-sign exec tsx e2e/demo-smoke.ts   # backend: relay, sign-in, session, replay, other domain
 BASE_URL=http://localhost:5173 pnpm --filter c-sign-demo flow                     # full wallet flow with a software passkey
 ```
 

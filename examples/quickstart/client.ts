@@ -11,7 +11,7 @@ import {
   signSignInWithKeypair,
   type OzEd25519Key,
   type SignedMessage,
-} from "c-sign";
+} from "stellar-c-sign";
 
 const SERVER = process.env.SERVER ?? "http://localhost:8787";
 // OpenZeppelin smart account and Ed25519 verifier deployed on testnet by smart-account-kit.

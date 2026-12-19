@@ -7,7 +7,7 @@
 //   BASE_URL=http://localhost:5173 pnpm --filter c-sign-demo flow
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { MemoryStorage } from "smart-account-kit/storage";
-import type { SignedMessage, VerifyResult } from "c-sign";
+import type { SignedMessage, VerifyResult } from "stellar-c-sign";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:5173";
 const origin = new URL(BASE);

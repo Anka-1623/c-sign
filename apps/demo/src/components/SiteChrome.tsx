@@ -57,7 +57,8 @@ export function SiteFooter(): ReactElement {
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <FooterLink href={`${REPO_URL}/blob/main/docs/SPEC.md`}>Draft SEP</FooterLink>
             <FooterLink href={`${REPO_URL}/blob/main/docs/EXPERIMENTS.md`}>Testnet experiments</FooterLink>
-            <FooterLink href="https://github.com/stellar/stellar-protocol/issues/2027">Discussion</FooterLink>
+            <FooterLink href="https://github.com/stellar/stellar-protocol/discussions/2045">Discussion</FooterLink>
+            <FooterLink href="https://www.npmjs.com/package/stellar-c-sign">npm</FooterLink>
             <FooterLink href={REPO_URL}>Source</FooterLink>
           </nav>
         </div>
