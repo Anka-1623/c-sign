@@ -1,6 +1,6 @@
 // Smoke test for the demo backend (apps/demo/api) against a running server.
 //
-//   BASE_URL=http://localhost:5173 pnpm --filter c-sign exec tsx e2e/demo-smoke.ts
+//   BASE_URL=http://localhost:5173 pnpm --filter stellar-c-sign exec tsx e2e/demo-smoke.ts
 import { Address, Keypair, Operation, TransactionBuilder, authorizeEntry, rpc, xdr } from "@stellar/stellar-sdk";
 import { buildMessageEntry, encodeEntry, ozEd25519Signer, signOzMessageWithEd25519 } from "../src/index.js";
 import { OZ_ACCOUNT_WASM, deployments, ed25519Key, fundedKeypair, networkPassphrase, server } from "./testnet.js";

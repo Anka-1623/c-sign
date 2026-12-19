@@ -1,5 +1,5 @@
 {
-  "name": "c-sign",
+  "name": "stellar-c-sign",
   "version": "0.3.0",
   "description": "Sign and verify messages with Stellar contract accounts (C-Sign)",
   "keywords": [

@@ -24,7 +24,7 @@ const record = (key: string, passes: boolean) => results.set(key, passes);
 const stepOf = (r: VerifyResult) => r.steps.find((s) => s.status === "fail" || s.status === "error")?.id;
 
 describe("test vectors", () => {
-  it("checked-in file matches the generator (run `pnpm --filter c-sign vectors`)", () => {
+  it("checked-in file matches the generator (run `pnpm --filter stellar-c-sign vectors`)", () => {
     expect(readFileSync(VECTORS_PATH, "utf8")).toBe(serializeVectors());
   });
 

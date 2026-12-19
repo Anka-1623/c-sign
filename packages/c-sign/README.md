@@ -1,4 +1,4 @@
-# c-sign
+# stellar-c-sign
 
 Sign and verify messages with Stellar contract accounts: the TypeScript library for the [draft SEP](https://github.com/sayweer/c-sign/blob/main/docs/SPEC.md).
 
@@ -7,7 +7,7 @@ A contract account has no single key, so there is nothing to check a signature a
 The specification is a draft and the library has not been audited. Reference verifier instances are deployed on testnet only.
 
 ```sh
-npm install c-sign
+npm install stellar-c-sign
 ```
 
 It works in Node.js 22.12+, browsers and edge runtimes, with no Buffer polyfill. It uses stellar-sdk 17 internally and takes authorization entries as base64 XDR or as entry objects from any stellar-sdk version, so an application still on stellar-sdk 16 (as passkey-kit is today) can use it as it is.
@@ -15,7 +15,7 @@ It works in Node.js 22.12+, browsers and edge runtimes, with no Buffer polyfill.
 ## Sign someone in
 
 ```ts
-import { MemoryNonceStore, createSignInMessage, verifySignIn, TESTNET } from "c-sign";
+import { MemoryNonceStore, createSignInMessage, verifySignIn, TESTNET } from "stellar-c-sign";
 
 const nonces = new MemoryNonceStore();   // one server process; see below for several
 const DOMAIN = "example.com";            // from your configuration, not from the request
@@ -65,7 +65,7 @@ const nonces = {
 A `G…` account signs in with [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) through the same `verifySignIn`, so one endpoint serves both kinds of address. The wallet signs `signInText(message, address, networkPassphrase)`, a CAIP-122 text with the network's chain id (Varial, formerly Freighter: `signMessage`), and the application posts the signature, the address and the message:
 
 ```ts
-import { signInText, verifySignIn } from "c-sign";
+import { signInText, verifySignIn } from "stellar-c-sign";
 
 // In the browser
 const text = signInText(message, address, TESTNET.networkPassphrase);
@@ -80,7 +80,7 @@ The server checks the message fields with the same rules as for a contract accou
 ## Check a message without signing anyone in
 
 ```ts
-import { verifyMessage } from "c-sign";
+import { verifyMessage } from "stellar-c-sign";
 
 const result = await verifyMessage({ signature, rpcUrl, networkPassphrase, domain: "example.com" });
 ```
@@ -92,7 +92,7 @@ For auditors and services other than the one that issued the nonce. It shows tha
 The application turns the message from its server into an unsigned entry and hands it to the wallet:
 
 ```ts
-import { createMessageEntry, encodeEntry, TESTNET } from "c-sign";
+import { createMessageEntry, encodeEntry, TESTNET } from "stellar-c-sign";
 
 const { entry, expirationLedger } = await createMessageEntry({
   verifierId: TESTNET.verifierInstances[0],   // any instance running the reference Wasm
@@ -108,7 +108,7 @@ The signature stays valid for 720 ledgers (about an hour) unless you pass `valid
 ## In a wallet
 
 ```ts
-import { checkMessageRequest } from "c-sign";
+import { checkMessageRequest } from "stellar-c-sign";
 
 const { account, verifierId, message, expirationLedger } = await checkMessageRequest({
   entry: entryFromApp,             // base64 XDR, or an entry object from any stellar-sdk version
@@ -127,7 +127,7 @@ passkey-kit uses stellar-sdk 16, so give it entries of that SDK with `decode`:
 
 ```ts
 import { xdr } from "@stellar/stellar-sdk"; // the 16.x your kit uses
-import { signMessageWithPasskeyKit, encodeEntry } from "c-sign";
+import { signMessageWithPasskeyKit, encodeEntry } from "stellar-c-sign";
 
 const signed = await signMessageWithPasskeyKit(kit, entry, {
   signer,                                                        // optional; the connected passkey by default
@@ -143,7 +143,7 @@ Signing functions take a `Keypair` from any stellar-sdk version. Byte results (`
 `simulateAuthorizedCall` answers "does this key still work?" without submitting anything: it builds a call the key may make, has you sign it, and runs it in an enforcing simulation against the account's current rules.
 
 ```ts
-import { simulateAuthorizedCall, signPasskeyKitEntryWithEd25519 } from "c-sign";
+import { simulateAuthorizedCall, signPasskeyKitEntryWithEd25519 } from "stellar-c-sign";
 
 const { status } = await simulateAuthorizedCall({
   rpcUrl, networkPassphrase,

@@ -3,7 +3,7 @@
  * the draft SEP (docs/SPEC.md). Everything is deterministic: fixed addresses,
  * fixed auth-entry nonces and test-only Ed25519 keys derived from public seeds.
  *
- *   pnpm --filter c-sign vectors
+ *   pnpm --filter stellar-c-sign vectors
  *
  * `test/vectors.test.ts` fails if the checked-in file drifts from this script.
  */
