@@ -1,4 +1,4 @@
-import { Operation, TransactionBuilder, rpc, xdr } from "@stellar/stellar-sdk";
+import { Keypair, Operation, TransactionBuilder, rpc, xdr } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, RPC_URL, sponsor } from "./_lib/config.js";
 import { admits, authAdmissible } from "./_lib/guard.js";
 import { json, rateLimited } from "./_lib/http.js";
@@ -91,20 +91,25 @@ async function build(server: rpc.Server, sponsorId: string, func: xdr.HostFuncti
 const resultCode = (sent: rpc.Api.SendTransactionResponse) => sent.errorResult?.result().switch().name;
 
 /**
- * Waits for a submitted transaction. Returns "lost" when the sponsor's sequence
- * number has reached this transaction's but the transaction is not in the
- * ledger: another transaction used the number, so this one will never apply.
+ * Waits for a submitted transaction. Returns "lost" when another transaction
+ * used its sequence number, so it will never apply. The sponsor entry and the
+ * transaction can come from RPC views at different ledgers, so a missing
+ * transaction counts as lost only once getTransaction has reached the ledger in
+ * which the sponsor was seen with the number used: had this transaction applied,
+ * it would be in that ledger or an earlier one.
  */
 async function settle(server: rpc.Server, hash: string, sponsorId: string, sequence: bigint) {
+  const sponsorKey = xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(sponsorId).xdrPublicKey() }));
+  // Kept from the first sighting: later sponsor transactions keep moving the entry's own ledger.
+  let usedBy: number | undefined;
   let tx = await server.getTransaction(hash);
   for (let i = 0; i < 30 && tx.status === rpc.Api.GetTransactionStatus.NOT_FOUND; i++) {
-    const current = BigInt((await server.getAccount(sponsorId)).sequenceNumber());
-    if (current >= sequence) {
-      // Ask once more after a pause, in case the RPC that answered had not ingested the ledger yet.
-      await sleep(1000);
-      tx = await server.getTransaction(hash);
-      return tx.status === rpc.Api.GetTransactionStatus.NOT_FOUND ? ("lost" as const) : tx;
+    if (usedBy === undefined) {
+      const { entries, latestLedger } = await server.getLedgerEntries(sponsorKey);
+      const entry = entries[0];
+      if (entry && BigInt(entry.val.account().seqNum().toString()) >= sequence) usedBy = entry.lastModifiedLedgerSeq ?? latestLedger;
     }
+    if (usedBy !== undefined && tx.latestLedger >= usedBy) return "lost" as const;
     await sleep(1000);
     tx = await server.getTransaction(hash);
   }
